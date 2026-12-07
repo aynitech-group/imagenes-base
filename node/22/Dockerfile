@@ -18,7 +18,7 @@
 # Cambiar solo el paquete dejaría npm roto con el escáner en 0; la prueba del
 # final instala, empaqueta y compara de verdad.
 # Catálogo y huellas: https://github.com/aynitech-group/imagenes-base
-FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
 
 # La actualización nocturna pasa aquí una marca nueva cuando el repositorio de
 # Alpine o npm tienen parches que esta imagen aún no lleva: invalida la caché

@@ -17,7 +17,7 @@ un paquete nuevo en ghcr siempre nace privado y exige un clic manual).
 | Imagen (tag) | Línea `FROM` lista para copiar | Qué corrige | CVE restantes |
 |---|---|---|---|
 | **dorada:postgres-16** | `FROM ghcr.io/aynitech-group/dorada:postgres-16@sha256:271fd82b2cbac540e1f48211ac90ea851455687fcb233a75b2c5f5f761670b6f` | Parches de Alpine (zlib 1.3.2-r1…) y elimina `gosu`/`su-exec` (binario Go con ~60 CVE de stdlib congelada; innecesario si tu contenedor arranca como `postgres`, que es lo normal) | 0 al publicarse |
-| **dorada:node-22** | `FROM ghcr.io/aynitech-group/dorada:node-22@sha256:fb12459014bab526ea84fea51e4983a4a19c054bae06ef8a4229900a03d3af71` | Parches de Alpine, npm actualizado a la última versión y cada copia vulnerable de sus dependencias internas sustituida por la corregida (brace-expansion, ip-address, http-cache-semantics, postcss-selector-parser, undici); retira corepack y yarn. Aserción de mínimos en la construcción | 0 al publicarse |
+| **dorada:node-22** | `FROM ghcr.io/aynitech-group/dorada:node-22@sha256:fb12459014bab526ea84fea51e4983a4a19c054bae06ef8a4229900a03d3af71` | Parches de Alpine, npm actualizado a la última versión y cada copia vulnerable de sus dependencias internas sustituida por la corregida (brace-expansion, ip-address, http-cache-semantics, postcss-selector-parser, undici, glob, minimatch, tar); retira corepack y yarn. Aserción de mínimos en la construcción | 0 al publicarse |
 
 > Los nombres antiguos (`postgres-dorada:16`, `postgres-dorada:16-con-gosu`,
 > `node-dorada:22`) siguen publicados y públicos con sus huellas intactas:
@@ -57,6 +57,8 @@ retirada), por si hiciera falta recuperarla.
 | **dorada:socat-1.8** | La imprime el job `publicar` al fusionar | socat 1.8 sobre Alpine 3.24 con parches, sin privilegios (`nobody`) y con `socat` como punto de entrada. Sustituye a `alpine/socat` (Alpine 3.20, sin soporte) |
 
 **dorada:node-22, 3-nov-2026:** npm 12.2.1 y, dentro del npm de la base, undici 6.29.1, glob 14.0.3 y minimatch 11.0.4, cada uno con sus dependencias. npm 12 ya no baja dependencias desde git salvo que se autorice: un proyecto que las tenga debe usar `npm ci --allow-git=all` (o `allow-git` en su `.npmrc`).
+
+**dorada:node-22, 7-dic-2026:** tar 8.1.4 dentro del npm de la base (npm 12.2.3 trae tar 7.5.22: 21 CVE en Trivy, 20 altas, sin arreglo en la línea 7). tar 8 cambia la API y ningún npm publicado la usa todavía, así que la receta aplica a npm, pacote, node-gyp y libnpmdiff los cambios de código de la migración a tar 8 preparada para npm (`node/22/tar8/LEEME.md`) y la construcción comprueba que npm empaqueta, instala, hace `ci` y `diff`. Para los proyectos no cambia nada: `npm ci` deja el mismo `node_modules` y `npm pack` el mismo `.tgz` que con la dorada anterior. Cuando npm publique una versión con tar 8, la construcción lo avisa y `node/22/tar8/` sobra.
 
 **dorada:python-3.12:** pip lleva dentro `pkg_resources` copiado de
 setuptools 70.3.0 y lo declara en su SBOM (`pip/_vendor/bom.cdx.json`). Los
