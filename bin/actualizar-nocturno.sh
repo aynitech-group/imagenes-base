@@ -204,7 +204,24 @@ if [ "$SIMULAR" = "1" ]; then
 elif [ "$CAMBIOS" = "1" ]; then
   git add -A
   git commit -q -m "Actualizacion nocturna: bases reconstruidas (ver huellas.tsv)" -m "${RESUMEN#?}"
-  git push "http://oauth2:${TOKEN_CATALOGO}@${CI_SERVER_HOST}/ait/imagenes-base.git" "HEAD:main" -o ci.skip
+  # Por HTTPS y verificando el certificado de GitLab, que es autofirmado: el runner
+  # pasa a cada job la cadena con la que él mismo lo verifica (CI_SERVER_TLS_CA_FILE).
+  # Hasta el 7-dic-2026 se empujaba por http://, que GitLab redirige a https: el push
+  # fallaba por el certificado y desde fines de noviembre nada de esto se guardaba
+  # (FROM anclados, huellas.tsv, README), así que cada noche se republicaba lo mismo.
+  ca=${CI_SERVER_TLS_CA_FILE:-}
+  if [ -z "$ca" ] || [ ! -s "$ca" ]; then
+    echo "ERROR: sin CI_SERVER_TLS_CA_FILE no se puede verificar el certificado de GitLab: no se empuja"
+    exit 1
+  fi
+  url="https://oauth2:${TOKEN_CATALOGO}@${CI_SERVER_HOST}/ait/imagenes-base.git"
+  # Si main avanzó durante la noche (un commit manual), se reaplica encima y se reintenta.
+  if ! git -c http.sslCAInfo="$ca" push "$url" "HEAD:main" -o ci.skip; then
+    { git -c http.sslCAInfo="$ca" fetch -q "$url" main \
+      && git rebase -q FETCH_HEAD \
+      && git -c http.sslCAInfo="$ca" push "$url" "HEAD:main" -o ci.skip; } \
+      || { echo "ERROR: no se pudo guardar el commit del catálogo en main"; exit 1; }
+  fi
   echo "Catalogo actualizado y documentado."
 else
   echo "Catalogo al dia: ni upstream ni los repositorios tienen nada nuevo."
