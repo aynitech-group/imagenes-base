@@ -16,7 +16,7 @@ un paquete nuevo en ghcr siempre nace privado y exige un clic manual).
 
 | Imagen (tag) | Línea `FROM` lista para copiar | Qué corrige | CVE restantes |
 |---|---|---|---|
-| **dorada:postgres-16** | `FROM ghcr.io/aynitech-group/dorada:postgres-16@sha256:e49cd4c759511e51dfa1114e1108f9ac76a9cfc9293cc7436576666d030d60e8` | Parches de Alpine (zlib 1.3.2-r1…) y elimina `gosu`/`su-exec` (binario Go con ~60 CVE de stdlib congelada; innecesario si tu contenedor arranca como `postgres`, que es lo normal) | 0 al publicarse |
+| **dorada:postgres-16** | `FROM ghcr.io/aynitech-group/dorada:postgres-16@sha256:12e28b2146bdb8987bd55cf5b635dc56c71dccf8498969ed0b2db8be23a0d92c` | Parches de Alpine (zlib 1.3.2-r1…) y elimina `gosu`/`su-exec` (binario Go con ~60 CVE de stdlib congelada; innecesario si tu contenedor arranca como `postgres`, que es lo normal) | 0 al publicarse |
 | **dorada:node-22** | `FROM ghcr.io/aynitech-group/dorada:node-22@sha256:42fd0c4123dee7d434495ed9a94c940b5f9e3991d6cdf817e7a6d7ab8d257917` | Parches de Alpine, npm actualizado a la última versión y cada copia vulnerable de sus dependencias internas sustituida por la corregida (brace-expansion, ip-address, http-cache-semantics, postcss-selector-parser, undici, glob, minimatch, tar); retira corepack y yarn. Aserción de mínimos en la construcción | 0 al publicarse |
 
 > Los nombres antiguos (`postgres-dorada:16`, `postgres-dorada:16-con-gosu`,
