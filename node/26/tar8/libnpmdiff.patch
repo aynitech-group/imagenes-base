@@ -1,0 +1,105 @@
+diff --git a/lib/tarball.js b/lib/tarball.js
+--- a/lib/tarball.js
++++ b/lib/tarball.js
+@@ -14,9 +14,11 @@ const nodeModulesTarball = (manifest) =>
+     .then(files =>
+       files.map(file => relative(manifest._resolved, file))
+     )
++    // tar.create() gives a web ReadableStream
+     .then(files =>
+-      tar.c(tarCreateOptions(manifest), files).concat()
++      new Response(tar.create(tarCreateOptions(manifest), files)).arrayBuffer()
+     )
++    .then(data => Buffer.from(data))
+ 
+ const tarball = (manifest, opts) => {
+   const resolved = manifest._resolved
+diff --git a/lib/untar.js b/lib/untar.js
+--- a/lib/untar.js
++++ b/lib/untar.js
+@@ -7,8 +7,9 @@ const normalizeMatch = str => str
+ 
+ // files and refs are mutating params
+ // filterFiles, item, prefix and opts are read-only options
+-const untar = ({ files, refs }, { filterFiles, item, prefix }) => {
++const untar = ({ files, refs }, { filterFiles, item, prefix }) =>
+   tar.list({
++    input: item,
+     filter: (path, entry) => {
+       const fileMatch = () =>
+         (!filterFiles.length ||
+@@ -27,38 +28,19 @@ const untar = ({ files, refs }, { filterFiles, item, prefix }) => {
+           normalizeMatch(path).startsWith(normalizeMatch(f)) ||
+           normalizeMatch(path).startsWith(`package/${normalizeMatch(f)}`))
+ 
+-      if (
+-        entry.type === 'File' &&
+-        (fileMatch() || folderMatch())
+-      ) {
+-        const key = path.replace(/^[^/]+\/?/, '')
+-        files.add(key)
+-
+-        // should skip reading file when using --name-only option
+-        let content
+-        try {
+-          content = entry.concat()
+-        } catch (e) {
+-          /* istanbul ignore next */
+-          throw Object.assign(
+-            new Error('failed to read files'),
+-            { code: 'EDIFFUNTAR' }
+-          )
+-        }
+-
+-        refs.set(`${prefix}${key}`, {
+-          content,
+-          mode: `100${entry.mode.toString(8)}`,
+-        })
+-        return true
+-      }
++      return entry.type === 'File' && (fileMatch() || folderMatch())
++    },
++    // the body of an entry must be read before the next entry
++    onEntry: async entry => {
++      const key = entry.path.replace(/^[^/]+\/?/, '')
++      files.add(key)
++      refs.set(`${prefix}${key}`, {
++        // not entry.text(), which drops a byte order mark
++        content: Buffer.from(await entry.bytes()).toString('utf8'),
++        mode: `100${entry.mode.toString(8)}`,
++      })
+     },
+   })
+-    .on('error', /* istanbul ignore next */ e => {
+-      throw e
+-    })
+-    .end(item)
+-}
+ 
+ const readTarballs = async (tarballs, opts = {}) => {
+   const files = new Set()
+@@ -68,7 +50,7 @@ const readTarballs = async (tarballs, opts = {}) => {
+   const filterFiles = opts.diffFiles || []
+ 
+   for (const i of arr) {
+-    untar({
++    await untar({
+       files,
+       refs,
+     }, {
+@@ -78,15 +60,6 @@ const readTarballs = async (tarballs, opts = {}) => {
+     })
+   }
+ 
+-  // await to read all content from included files
+-  // TODO this feels like it could be one in one pass instead of three (values, map, forEach)
+-  const allRefs = [...refs.values()]
+-  const contents = await Promise.all(allRefs.map(async ref => ref.content))
+-
+-  contents.forEach((content, index) => {
+-    allRefs[index].content = content.toString('utf8')
+-  })
+-
+   return {
+     files,
+     refs,

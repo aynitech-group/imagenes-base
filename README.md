@@ -56,6 +56,19 @@ retirada), por si hiciera falta recuperarla.
 | **dorada:tei-89-1.7** | La imprime el job `publicar` al fusionar | Text Embeddings Inference 1.7.4 oficial (GPU Ada/L40S) con todas las actualizaciones de Ubuntu 22.04. Ni TEI ni CUDA cambian: el repositorio de CUDA se desactiva antes del `upgrade` y la construcción comprueba que el binario de TEI sigue igual. Quedan solo CVE medias y bajas sin arreglo publicado |
 | **dorada:socat-1.8** | La imprime el job `publicar` al fusionar | socat 1.8 sobre Alpine 3.24 con parches, sin privilegios (`nobody`) y con `socat` como punto de entrada. Sustituye a `alpine/socat` (Alpine 3.20, sin soporte) |
 
+## Bases añadidas en diciembre de 2026
+
+Versiones mayores nuevas (13-dic-2026), para pasar a la última versión de cada programa. Las anteriores siguen en el catálogo y en la actualización nocturna: ningún proyecto anclado cambia.
+
+| Imagen (tag) | Línea `FROM` | Qué corrige |
+|---|---|---|
+| **dorada:alpine-3.25** | La imprime el job `publicar` al fusionar | Alpine 3.25.0 oficial con los parches del sistema posteriores a su digest (OpenSSL 3.5.10-r0, zlib 1.4-r0, musl 1.2.6-r7); aserción de mínimos |
+| **dorada:python-3.15** | La imprime el job `publicar` al fusionar | `python:3.15-alpine3.25` oficial (3.15.3; no hace falta compilar Python como en la 3.12) con parches de Alpine y pip al día; misma aserción que `python-3.12` (versión de Python, ssl/sqlite3, pip ≥ 26.2, mínimos de Alpine). Igual que en la 3.12, Trivy cuenta 1 CVE de setuptools 70.3.0 por la copia de `pkg_resources` que pip declara en su SBOM |
+| **dorada:node-26** | La imprime el job `publicar` al fusionar | Node 26 LTS (`node:26-alpine3.25`) con la receta de `node-22`: npm al día, copias internas corregidas, tar 8 con los parches de `node/26/tar8/` (copia de `node/22/tar8/`), sin corepack ni yarn, y la prueba de `pack`/`install`/`ci`/`diff` |
+| **dorada:postgres-19** | La imprime el job `publicar` al fusionar | PostgreSQL 19.0 (Alpine 3.25) con la receta de `postgres-16`: parches de Alpine, sin gosu ni su-exec, arranca como `postgres`. **Desde la 18 los datos van en `/var/lib/postgresql/<versión>/docker`** (el volumen se monta en `/var/lib/postgresql`): pasar de 16 a 19 es volumen nuevo + `pg_dumpall`/`psql` (o `pg_upgrade`) |
+| **dorada:clickhouse-26.3** | La imprime el job `publicar` al fusionar | ClickHouse 26.3 LTS (Alpine 3.24, soporte hasta el 26-mar-2027) con parches de Alpine. Se elige la 26.3 y no la 26.8: los binarios oficiales de la 26.8 piden instrucciones (AVX y otras) que la CPU virtual «QEMU Virtual CPU 2.5+» de algunos servidores no tiene y terminan en `Illegal instruction`; la 26.3 arranca en ellos |
+| **dorada:redis-8.12** | La imprime el job `publicar` al fusionar | `redis:8.12-alpine` oficial (Alpine 3.23) con parches de Alpine; Alpine solo empaqueta Redis 8.8, también en 3.25. Mismo usuario que la oficial (`redis`, uid 999 / gid 1000); aserción de mínimos y de 0 binarios Go |
+
 **dorada:node-22, 3-nov-2026:** npm 12.2.1 y, dentro del npm de la base, undici 6.29.1, glob 14.0.3 y minimatch 11.0.4, cada uno con sus dependencias. npm 12 ya no baja dependencias desde git salvo que se autorice: un proyecto que las tenga debe usar `npm ci --allow-git=all` (o `allow-git` en su `.npmrc`).
 
 **dorada:node-22, 7-dic-2026:** tar 8.1.4 dentro del npm de la base (npm 12.2.3 trae tar 7.5.22: 21 CVE en Trivy, 20 altas, sin arreglo en la línea 7). tar 8 cambia la API y ningún npm publicado la usa todavía, así que la receta aplica a npm, pacote, node-gyp y libnpmdiff los cambios de código de la migración a tar 8 preparada para npm (`node/22/tar8/LEEME.md`) y la construcción comprueba que npm empaqueta, instala, hace `ci` y `diff`. Para los proyectos no cambia nada: `npm ci` deja el mismo `node_modules` y `npm pack` el mismo `.tgz` que con la dorada anterior. Cuando npm publique una versión con tar 8, la construcción lo avisa y `node/22/tar8/` sobra.
