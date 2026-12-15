@@ -8,7 +8,7 @@
 # SBOM (pip/_vendor/bom.cdx.json); algunos escáneres lo cuentan como setuptools 70.3.0.
 # No tiene arreglo hasta que pip actualice esa copia.
 # Catálogo y huellas: https://github.com/aynitech-group/imagenes-base
-FROM python:3.15.3-alpine3.25@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
+FROM python:3.15.3-alpine3.25@sha256:ea999940db7b53a00bca06859e4f9e029f432f6c9a30a5138ef3a6e74925d568
 
 LABEL org.opencontainers.image.source="https://github.com/aynitech-group/imagenes-base"
 
