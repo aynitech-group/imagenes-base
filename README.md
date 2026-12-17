@@ -16,8 +16,8 @@ un paquete nuevo en ghcr siempre nace privado y exige un clic manual).
 
 | Imagen (tag) | Línea `FROM` lista para copiar | Qué corrige | CVE restantes |
 |---|---|---|---|
-| **dorada:postgres-16** | `FROM ghcr.io/aynitech-group/dorada:postgres-16@sha256:3044bc5de701988f83abfadd5222ce6ec0ab6cf62f14cf438a07fee1b5682b33` | Parches de Alpine (zlib 1.3.2-r1…) y elimina `gosu`/`su-exec` (binario Go con ~60 CVE de stdlib congelada; innecesario si tu contenedor arranca como `postgres`, que es lo normal) | 0 al publicarse |
-| **dorada:node-22** | `FROM ghcr.io/aynitech-group/dorada:node-22@sha256:85946059bd7d03ada669f45e990d490625752d1ba4403083c45fb95a59d6adcc` | Parches de Alpine, npm actualizado a la última versión y cada copia vulnerable de sus dependencias internas sustituida por la corregida (brace-expansion, ip-address, http-cache-semantics, postcss-selector-parser, undici, glob, minimatch, tar); retira corepack y yarn. Aserción de mínimos en la construcción | 0 al publicarse |
+| **dorada:postgres-16** | `FROM ghcr.io/aynitech-group/dorada:postgres-16@sha256:fc0280ba069e9e7aef11fb1e6a08bed3784dfbf8e161d39aa8d739facde4b2f9` | Parches de Alpine (zlib 1.3.2-r1…) y elimina `gosu`/`su-exec` (binario Go con ~60 CVE de stdlib congelada; innecesario si tu contenedor arranca como `postgres`, que es lo normal) | 0 al publicarse |
+| **dorada:node-22** | `FROM ghcr.io/aynitech-group/dorada:node-22@sha256:f54a1f48b8913cc6687eb206b617aa237415c481f6779bed5b3fbfbf472a7419` | Parches de Alpine, npm actualizado a la última versión y cada copia vulnerable de sus dependencias internas sustituida por la corregida (brace-expansion, ip-address, http-cache-semantics, postcss-selector-parser, undici, glob, minimatch, tar); retira corepack y yarn. Aserción de mínimos en la construcción | 0 al publicarse |
 
 > Los nombres antiguos (`postgres-dorada:16`, `postgres-dorada:16-con-gosu`,
 > `node-dorada:22`) siguen publicados y públicos con sus huellas intactas:

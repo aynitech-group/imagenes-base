@@ -12,7 +12,7 @@
 #       el propio build, no prometida en un comentario.
 #  La variante con gosu (`dorada:postgres-16-con-gosu`) se retiro el 21-nov-2026:
 #  ningun proyecto la usaba (ver «Bases retiradas» en el README).
-FROM postgres:16-alpine@sha256:7f634ea2234cfa863bbc86534c76263ad759af36bd36c1354d486f512efd279d
+FROM postgres:16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
 
 LABEL org.opencontainers.image.source="https://github.com/aynitech-group/imagenes-base" \
       org.opencontainers.image.description="PostgreSQL 16 Alpine oficial + parches apk, sin gosu/su-exec (0 binarios Go). Base corporativa Aynitech." \

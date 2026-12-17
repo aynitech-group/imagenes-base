@@ -19,7 +19,7 @@
 #  indice HNSW en paralelo necesita memoria compartida (shm) del tamano de
 #  maintenance_work_mem.
 #  Catalogo y huellas: https://github.com/aynitech-group/imagenes-base
-FROM postgres:16-alpine@sha256:7f634ea2234cfa863bbc86534c76263ad759af36bd36c1354d486f512efd279d AS pgvector
+FROM postgres:16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585 AS pgvector
 ARG PGVECTOR_VERSION=0.8.7
 ARG PGVECTOR_COMMIT=f37c13f68b57d2c3472b2214fbcff699d6d34876
 RUN set -eux; \
@@ -31,7 +31,7 @@ RUN set -eux; \
     make -C /src install with_llvm=no DESTDIR=/out; \
     test -f /out/usr/local/lib/postgresql/vector.so
 
-FROM postgres:16-alpine@sha256:7f634ea2234cfa863bbc86534c76263ad759af36bd36c1354d486f512efd279d
+FROM postgres:16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
 
 LABEL org.opencontainers.image.source="https://github.com/aynitech-group/imagenes-base" \
       org.opencontainers.image.description="PostgreSQL 16 Alpine oficial + parches apk + pgvector (sin gosu/su-exec). Base corporativa Aynitech." \
