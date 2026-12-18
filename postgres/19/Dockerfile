@@ -16,7 +16,7 @@
 #  /var/lib/postgresql/<version>/docker (PGDATA) y declara el volumen en
 #  /var/lib/postgresql. Al pasar de 16 a 19: volumen NUEVO y los datos con
 #  pg_dumpall/psql (o pg_upgrade); los archivos de la 16 no los lee la 19.
-FROM postgres:19.0-alpine3.25@sha256:c11abae8b93955fd349fc6aa13cb13b950b8dd7a9317ed11d48f87446a2e641b
+FROM postgres:19.0-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
 
 LABEL org.opencontainers.image.source="https://github.com/aynitech-group/imagenes-base" \
       org.opencontainers.image.description="PostgreSQL 19 Alpine oficial + parches apk, sin gosu/su-exec (0 binarios Go). Base corporativa Aynitech." \
